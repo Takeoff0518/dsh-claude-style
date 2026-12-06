@@ -79,10 +79,17 @@ export function readPieRest(meter: HTMLElement): PieRest | null {
 /**
  * Paint the meter's reading as a pie, or give the host's ring back.
  *
+ * A meter with no reading yet (a conversation that has not sent a turn, or a
+ * host that serves no projection) keeps the face the reader picked: the plate
+ * is drawn whole instead of handing the cell back to the host's ring, so the
+ * new-conversation composer shows the same pie it shows once the first turn
+ * lands. The tone only colours the occupied sector, and at no reading there is
+ * none to colour.
+ *
  * @param meter - the host's meter root or the skin's ring root.
  * @param percent - the occupancy the reader sees, or null when no reading can
- *   be taken (the ring then stands, in whatever colour the host gives it).
- * @param tone - the evaluated ramp colour for `percent`.
+ *   be taken (the plate then stands on its own).
+ * @param tone - the evaluated ramp colour for `percent`, or null while none.
  * @param pieRest - the plate colour readPieRest took for the current trigger.
  */
 export function paintContextPie(
@@ -91,7 +98,7 @@ export function paintContextPie(
   tone: string | null,
   pieRest: PieRest | null,
 ) {
-  if (percent === null || tone === null || tone === '' || pieRest === null) {
+  if (pieRest === null) {
     releaseContextPie(meter)
     return
   }
@@ -100,13 +107,20 @@ export function paintContextPie(
     releaseContextPie(meter)
     return
   }
+  const shown = percent ?? 0
+  // An occupied sector needs the reading's own colour; the empty plate does not.
+  if (shown > 0 && (tone === null || tone === '')) {
+    releaseContextPie(meter)
+    return
+  }
+  const ink = tone === null || tone === '' ? rest : tone
   const last = painted.get(trigger)
-  if (last === undefined || last.percent !== percent || last.tone !== tone || last.rest !== rest) {
-    painted.set(trigger, { percent, tone, rest })
+  if (last === undefined || last.percent !== shown || last.tone !== ink || last.rest !== rest) {
+    painted.set(trigger, { percent: shown, tone: ink, rest })
     // The image's place is the ring's cell, which only moves when the trigger is
     // a node this module has not painted yet.
     if (last === undefined) placeImage(trigger)
-    trigger.style.backgroundImage = contextPieImage(percent, tone, rest)
+    trigger.style.backgroundImage = contextPieImage(shown, ink, rest)
   }
   meter.toggleAttribute(METER_PIE_ATTR, true)
 }
