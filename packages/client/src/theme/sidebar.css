@@ -180,12 +180,20 @@ body[data-dsh-claude-style] nav[data-dsh-claude-part~="panel-list"] {
 /* The host's scroll viewport keeps an empty 8px grid row above the panel list.
    Collapse that row on the viewport itself and take the scroll region's own 4px
    top margin out, so the plate's 6px foot alone sets the first row's distance.
-   Moving the list with a negative margin leaves the grid's own track in place. */
+   The track list is the host's own, one track per grid item it places: the 8px
+   spacer, the quick switcher, the panel list, the 2px rule, and the session
+   region. It used to be written as four tracks, which on a host that also places
+   a quick switcher dropped the panel list into the 2px rule's track and the
+   session region onto the row under it, so the panel entries painted over the
+   session rows. Only the leading spacer is collapsed; every later track keeps
+   the host's own sizing, and a host that grows another row gets a max-content
+   track instead of an overlap. */
 body[data-dsh-claude-style] [data-dsh-claude-part~="layout-frame"]:not([data-sidebar-collapsed]) [data-dsh-claude-part~="sidebar-scroll-region"] {
   margin-top: 0;
 }
 body[data-dsh-claude-style] [data-dsh-claude-part~="layout-frame"]:not([data-sidebar-collapsed]) [data-dsh-claude-part~="sidebar-scroll-area"] {
-  grid-template-rows: 0 max-content 2px max-content;
+  grid-template-rows: 0 max-content max-content 2px max-content;
+  grid-auto-rows: max-content;
 }
 /* The expanded list's first row stands 6px under the New session plate. */
 body[data-dsh-claude-style] [data-dsh-claude-part~="layout-frame"]:not([data-sidebar-collapsed]) > [data-dsh-claude-part~="sidebar-column"] button[data-dsh-claude-part~="new-session"] {
